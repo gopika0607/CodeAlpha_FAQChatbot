@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAQ Assistant</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0e111a;
+    color: #f8fafc;
+    min-height: 100vh;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: #111722;
+    border-right: 1px solid #263044;
+    padding: 22px 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 8px 25px;
+    border-bottom: 1px solid #273143;
+}
+
+.brand-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 13px;
+    background: #202d48;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+}
+
+.brand h2 {
+    font-size: 17px;
+}
+
+.new-chat {
+    margin-top: 24px;
+    padding: 14px;
+    background: #1c345f;
+    border: 1px solid #284b86;
+    color: white;
+    border-radius: 12px;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.nav-title {
+    margin: 30px 10px 12px;
+    font-size: 12px;
+    color: #94a3b8;
+    text-transform: uppercase;
+}
+
+.nav button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    text-align: left;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    margin-bottom: 5px;
+}
+
+.nav button:hover,
+.nav button.active {
+    background: #202b3d;
+    color: white;
+}
+
+.sidebar-card {
+    margin-top: auto;
+    padding: 17px;
+    border: 1px solid #2c3c5a;
+    border-radius: 14px;
+    background: #1c293c;
+}
+
+.sidebar-card h3 {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.sidebar-card p {
+    color: #a8b5ca;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    height: 65px;
+    border-bottom: 1px solid #263044;
+    display: flex;
+    align-items: center;
+    padding: 0 35px;
+    gap: 30px;
+}
+
+.topbar button {
+    background: transparent;
+    color: #aebbd0;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    height: 65px;
+}
+
+.topbar button.active {
+    color: white;
+    border-bottom: 2px solid #3b82f6;
+}
+
+.online {
+    margin-left: auto;
+    color: #86efac;
+    font-size: 13px;
+}
+
+.page {
+    display: none;
+    flex: 1;
+    padding: 35px;
+}
+
+.page.active {
+    display: flex;
+    flex-direction: column;
+}
+
+.heading {
+    text-align: center;
+    padding: 15px 15px 25px;
+}
+
+.robot {
+    font-size: 50px;
+    margin-bottom: 10px;
+}
+
+.heading h1 {
+    font-size: 34px;
+    margin-bottom: 10px;
+}
+
+.heading h1 span {
+    color: #3b82f6;
+}
+
+.heading p {
+    color: #aab5c8;
+    font-size: 14px;
+}
+
+.chat-area {
+    flex: 1;
+    width: 100%;
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 20px 10px;
+    overflow-y: auto;
+    min-height: 200px;
+}
+
+.message-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin-bottom: 22px;
+}
+
+.message-row.user-row {
+    justify-content: flex-end;
+}
+
+.avatar {
+    min-width: 42px;
+    width: 42px;
+    height: 42px;
+    background: #243451;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.message {
+    max-width: 75%;
+    padding: 16px 19px;
+    border-radius: 15px;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.bot-message {
+    background: #202735;
+    border: 1px solid #303b4d;
+    color: #f1f5f9;
+    border-top-left-radius: 5px;
+}
+
+.user-message {
+    background: #2563eb;
+    color: white;
+    border-top-right-radius: 5px;
+}
+
+.message-time {
+    display: block;
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 8px;
+}
+
+.user-message .message-time {
+    color: #dbeafe;
+}
+
+.input-section {
+    width: 100%;
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 15px 10px 20px;
+}
+
+.input-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #1d2534;
+    border: 1px solid #344258;
+    border-radius: 15px;
+    padding: 8px 10px 8px 18px;
+}
+
+.input-container:focus-within {
+    border-color: #3b82f6;
+}
+
+.input-container input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 14px;
+    padding: 12px 5px;
+}
+
+.send-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.send-btn:disabled {
+    opacity: 0.6;
+}
+
+.footer {
+    text-align: center;
+    color: #778399;
+    font-size: 11px;
+    margin-top: 12px;
+}
+
+/* FAQ page */
+
+.page-title {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.page-description {
+    color: #94a3b8;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.search-box {
+    width: 100%;
+    max-width: 650px;
+    padding: 15px;
+    background: #1d2534;
+    border: 1px solid #344258;
+    border-radius: 12px;
+    outline: none;
+    color: white;
+    margin-bottom: 22px;
+    font-size: 14px;
+}
+
+.faq-list {
+    width: 100%;
+    max-width: 850px;
+    overflow-y: auto;
+}
+
+.faq-item {
+    background: #1c2534;
+    border: 1px solid #303b4d;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.faq-question {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 18px;
+    color: white;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.faq-answer {
+    display: none;
+    padding: 0 18px 18px;
+    color: #aebbd0;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.faq-item.open .faq-answer {
+    display: block;
+}
+
+/* About page */
+
+.about-card {
+    max-width: 800px;
+    background: #1c2534;
+    border: 1px solid #303b4d;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+.about-card h2 {
+    margin-bottom: 12px;
+    font-size: 19px;
+}
+
+.about-card p {
+    color: #b5c0d1;
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+.tech-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.tech {
+    background: #263b61;
+    color: #bfdbfe;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        display: none;
+    }
+
+    .topbar {
+        padding: 0 15px;
+        gap: 18px;
+    }
+
+    .page {
+        padding: 20px 14px;
+    }
+
+    .heading h1 {
+        font-size: 27px;
+    }
+
+    .message {
+        max-width: 85%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">🤖</div>
+        <h2>FAQ Assistant</h2>
+    </div>
+
+    <button class="new-chat" onclick="newChat()">
+        ＋ &nbsp; New Chat
+    </button>
+
+    <div class="nav-title">Navigation</div>
+
+    <div class="nav">
+        <button class="active" data-page="chat" onclick="showPage('chat')">⌂ &nbsp; Chat</button>
+        <button data-page="faqs" onclick="showPage('faqs')">▢ &nbsp; FAQs</button>
+        <button data-page="about" onclick="showPage('about')">ⓘ &nbsp; About</button>
+    </div>
+
+    <div class="sidebar-card">
+        <h3>AI Powered FAQ Bot</h3>
+        <p>Get instant answers from our FAQ knowledge base using intelligent question matching.</p>
+    </div>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <button class="active" data-page="chat" onclick="showPage('chat')">⌂ &nbsp; Chat</button>
+    <button data-page="faqs" onclick="showPage('faqs')">▢ &nbsp; FAQs</button>
+    <button data-page="about" onclick="showPage('about')">ⓘ &nbsp; About</button>
+    <div class="online">● Online</div>
+</header>
+
+<!-- CHAT VIEW -->
+
+<section class="page active" id="chat-page">
+
+    <div class="heading">
+        <div class="robot">🤖</div>
+        <h1>FAQ <span>Assistant</span></h1>
+        <p>Your intelligent FAQ chatbot for quick and accurate answers.</p>
+    </div>
+
+    <div class="chat-area" id="chat-box"></div>
+
+    <div class="input-section">
+        <div class="input-container">
+            <input
+                type="text"
+                id="user-input"
+                placeholder="Type your question here..."
+                autocomplete="off"
+            >
+            <button class="send-btn" id="send-btn" onclick="sendMessage()">➤ Send</button>
+        </div>
+
+        <div class="footer">
+            Powered by Python • Flask • TF-IDF • Cosine Similarity
+        </div>
+    </div>
+
+</section>
+
+<!-- FAQ VIEW -->
+
+<section class="page" id="faqs-page">
+
+    <h1 class="page-title">Frequently Asked Questions</h1>
+    <p class="page-description">
+        Browse our FAQ knowledge base. Click any question to view its answer.
+    </p>
+
+    <input
+        class="search-box"
+        type="text"
+        id="faq-search"
+        placeholder="Search questions..."
+        oninput="filterFAQs()"
+    >
+
+    <div class="faq-list" id="faq-list"></div>
+
+</section>
+
+<!-- ABOUT VIEW -->
+
+<section class="page" id="about-page">
+
+    <h1 class="page-title">About FAQ Assistant</h1>
+    <p class="page-description">
+        Learn about the project and the technologies behind it.
+    </p>
+
+    <div class="about-card">
+        <h2>Project Overview</h2>
+        <p>
+            FAQ Assistant is an FAQ-based chatbot developed using Python.
+            It accepts user questions, processes text using TF-IDF
+            vectorization and finds the most similar FAQ using Cosine
+            Similarity. It then displays the corresponding answer.
+        </p>
+    </div>
+
+    <div class="about-card">
+        <h2>Technologies Used</h2>
+        <div class="tech-list">
+            <span class="tech">Python</span>
+            <span class="tech">Flask</span>
+            <span class="tech">Scikit-learn</span>
+            <span class="tech">TF-IDF</span>
+            <span class="tech">Cosine Similarity</span>
+            <span class="tech">HTML</span>
+            <span class="tech">CSS</span>
+            <span class="tech">JavaScript</span>
+            <span class="tech">JSON</span>
+        </div>
+    </div>
+
+    <div class="about-card">
+        <h2>Key Features</h2>
+        <p>
+            • FAQ dataset management<br>
+            • Text preprocessing using TF-IDF<br>
+            • Similarity-based question matching<br>
+            • Automatic answer retrieval<br>
+            • Interactive chatbot interface
+        </p>
+    </div>
+
+</section>
+
+</main>
+</div>
+
+<script>
+
+const chatBox = document.getElementById("chat-box");
+const input = document.getElementById("user-input");
+const sendButton = document.getElementById("send-btn");
+
+let faqData = [];
+
+/* Navigation */
+
+function showPage(pageName) {
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.getElementById(pageName + "-page").classList.add("active");
+
+    document.querySelectorAll("[data-page]").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.page === pageName
+        );
+    });
+
+    if (pageName === "faqs") {
+        loadFAQs();
+    }
+}
+
+/* Chat */
+
+function getTime() {
+    return new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function addMessage(message, type) {
+
+    const row = document.createElement("div");
+    row.className = "message-row";
+
+    if (type === "user") {
+        row.classList.add("user-row");
+    }
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = type === "user" ? "👤" : "🤖";
+
+    const bubble = document.createElement("div");
+    bubble.className = "message " +
+        (type === "user" ? "user-message" : "bot-message");
+
+    bubble.textContent = message;
+
+    const time = document.createElement("span");
+    time.className = "message-time";
+    time.textContent = getTime();
+
+    bubble.appendChild(time);
+
+    if (type === "user") {
+        row.appendChild(bubble);
+        row.appendChild(avatar);
+    } else {
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+    }
+
+    chatBox.appendChild(row);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function newChat() {
+    showPage("chat");
+    chatBox.innerHTML = "";
+
+    addMessage(
+        "Hello! 👋 Welcome to FAQ Assistant. Ask me any question from our FAQ knowledge base.",
+        "bot"
+    );
+}
+
+async function sendMessage() {
+
+    const message = input.value.trim();
+
+    if (!message || sendButton.disabled) return;
+
+    addMessage(message, "user");
+
+    input.value = "";
+    input.focus();
+
+    sendButton.disabled = true;
+    sendButton.textContent = "Sending...";
+
+    try {
+
+        const response = await fetch("/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ message: message })
+        });
+
+        if (!response.ok) {
+            throw new Error("Server error");
+        }
+
+        const data = await response.json();
+        addMessage(data.answer, "bot");
+
+    } catch (error) {
+
+        addMessage(
+            "Something went wrong. Please try again.",
+            "bot"
+        );
+
+    } finally {
+
+        sendButton.disabled = false;
+        sendButton.textContent = "➤ Send";
+
+    }
+}
+
+/* FAQ page */
+
+async function loadFAQs() {
+
+    if (faqData.length > 0) return;
+
+    try {
+
+        const response = await fetch("/faqs");
+
+        if (!response.ok) {
+            throw new Error("FAQ loading failed");
+        }
+
+        faqData = await response.json();
+        displayFAQs(faqData);
+
+    } catch (error) {
+
+        document.getElementById("faq-list").textContent =
+            "Unable to load FAQs.";
+
+    }
+}
+
+function displayFAQs(data) {
+
+    const list = document.getElementById("faq-list");
+    list.innerHTML = "";
+
+    data.forEach(faq => {
+
+        const item = document.createElement("div");
+        item.className = "faq-item";
+
+        const question = document.createElement("button");
+        question.className = "faq-question";
+        question.textContent = "＋  " + faq.question;
+
+        const answer = document.createElement("div");
+        answer.className = "faq-answer";
+        answer.textContent = faq.answer;
+
+        question.onclick = () => {
+            item.classList.toggle("open");
+            question.textContent =
+                (item.classList.contains("open") ? "−  " : "＋  ") +
+                faq.question;
+        };
+
+        item.appendChild(question);
+        item.appendChild(answer);
+        list.appendChild(item);
+
+    });
+}
+
+function filterFAQs() {
+
+    const search = document.getElementById("faq-search")
+        .value.toLowerCase();
+
+    const filtered = faqData.filter(faq =>
+        faq.question.toLowerCase().includes(search) ||
+        faq.answer.toLowerCase().includes(search)
+    );
+
+    displayFAQs(filtered);
+}
+
+input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+});
+
+newChat();
+
+</script>
+
+</body>
+</html>
