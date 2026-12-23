@@ -39,6 +39,7 @@ CodeAlpha_FAQChatbot/
 │
 ├── app.py
 ├── faqs.json
+├── requirements.txt
 │
 └── templates/
     └── index.html
@@ -70,7 +71,7 @@ cd CodeAlpha_FAQChatbot
 ### 3. Install Required Libraries
 
 ```bash
-pip install flask scikit-learn
+pip install -r requirements.txt
 ```
 
 ### 4. Run the Application
